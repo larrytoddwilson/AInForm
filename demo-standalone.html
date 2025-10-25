@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AInForm Demo - AI-Powered Forms & Chat</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            padding: 40px 20px;
+        }
+
+        .header h1 {
+            font-size: 3.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header .subtitle {
+            font-size: 1.3em;
+            opacity: 0.95;
+            margin-bottom: 20px;
+        }
+
+        .header .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin-top: 10px;
+        }
+
+        .demo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .card p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .feature-list {
+            list-style: none;
+            margin: 20px 0;
+        }
+
+        .feature-list li {
+            padding: 8px 0;
+            color: #555;
+            display: flex;
+            align-items: center;
+        }
+
+        .feature-list li:before {
+            content: "✓";
+            color: #667eea;
+            font-weight: bold;
+            margin-right: 10px;
+            font-size: 1.2em;
+        }
+
+        .form-demo {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .ai-suggestion {
+            margin-top: 10px;
+            padding: 12px;
+            background: #e8f4ff;
+            border-left: 3px solid #667eea;
+            border-radius: 4px;
+            font-size: 0.9em;
+            display: none;
+        }
+
+        .ai-suggestion.show {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .ai-suggestion strong {
+            color: #667eea;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-weight: 500;
+        }
+
+        .button:hover {
+            background: #5568d3;
+        }
+
+        .button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* Chat Widget Styles */
+        .chat-launcher {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #667eea;
+            color: white;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            transition: transform 0.2s;
+            z-index: 1000;
+        }
+
+        .chat-launcher:hover {
+            transform: scale(1.1);
+        }
+
+        .chat-widget {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            width: 380px;
+            height: 600px;
+            max-height: calc(100vh - 120px);
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            z-index: 999;
+            transform: translateY(20px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s, transform 0.3s;
+        }
+
+        .chat-widget.open {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: all;
+        }
+
+        .chat-header {
+            padding: 20px;
+            background: #667eea;
+            color: white;
+            border-radius: 12px 12px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-header h3 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .chat-close {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .chat-message {
+            padding: 12px 16px;
+            border-radius: 12px;
+            max-width: 80%;
+            word-wrap: break-word;
+            animation: messageIn 0.3s ease-out;
+        }
+
+        @keyframes messageIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .chat-message.user {
+            background: #667eea;
+            color: white;
+            align-self: flex-end;
+            margin-left: auto;
+        }
+
+        .chat-message.assistant {
+            background: #f0f0f0;
+            color: #333;
+            align-self: flex-start;
+        }
+
+        .chat-input-area {
+            padding: 16px;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .chat-send {
+            padding: 12px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .chat-send:hover {
+            background: #5568d3;
+        }
+
+        .typing-indicator {
+            padding: 12px 16px;
+            background: #f0f0f0;
+            border-radius: 12px;
+            align-self: flex-start;
+            max-width: 80px;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        .typing-indicator span {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #999;
+            margin: 0 2px;
+            animation: bounce 1.4s infinite;
+        }
+
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes bounce {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+
+        .info-box {
+            background: rgba(255,255,255,0.1);
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 8px;
+            padding: 20px;
+            color: white;
+            margin-top: 20px;
+        }
+
+        .info-box h3 {
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .info-box code {
+            background: rgba(0,0,0,0.2);
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+
+        @media (max-width: 768px) {
+            .demo-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .chat-widget {
+                width: calc(100vw - 40px);
+                right: 20px;
+                left: 20px;
+            }
+
+            .header h1 {
+                font-size: 2.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 AInForm</h1>
+            <p class="subtitle">AI-Powered Forms + On-Site Chat Platform</p>
+            <div class="badge">✨ Interactive Demo - No Installation Required</div>
+        </div>
+
+        <div class="demo-grid">
+            <!-- Live Chat Widget Demo -->
+            <div class="card">
+                <h2>💬 Chat Widget</h2>
+                <p>Click the chat icon in the bottom-right to experience conversational data capture with AI.</p>
+                <ul class="feature-list">
+                    <li>Real-time streaming responses</li>
+                    <li>Conversational slot filling</li>
+                    <li>Smart follow-up questions</li>
+                    <li>Embeddable anywhere</li>
+                </ul>
+            </div>
+
+            <!-- Smart Form Demo -->
+            <div class="card">
+                <h2>📝 AI-Powered Form</h2>
+                <p>Type in the fields below to see AI suggestions in action.</p>
+
+                <div class="form-demo">
+                    <div class="form-group">
+                        <label for="issue-desc">Describe your issue:</label>
+                        <textarea id="issue-desc" rows="3" placeholder="Type something like 'my app keeps crashing when I try to login'"></textarea>
+                        <div class="ai-suggestion" id="suggestion-desc">
+                            <strong>💡 AI Suggestion:</strong>
+                            <span id="suggestion-text"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="priority">Priority:</label>
+                        <select id="priority">
+                            <option value="">-- AI will suggest options --</option>
+                        </select>
+                    </div>
+
+                    <button class="button" onclick="submitForm()">Submit</button>
+                </div>
+            </div>
+
+            <!-- Architecture Overview -->
+            <div class="card">
+                <h2>🏗️ Architecture</h2>
+                <p>Built on modern, scalable technologies:</p>
+                <ul class="feature-list">
+                    <li>Next.js 14 + React 18</li>
+                    <li>OpenAI GPT-4 & Anthropic Claude</li>
+                    <li>PostgreSQL + pgvector (RAG)</li>
+                    <li>Server-Sent Events streaming</li>
+                    <li>Web Components widget</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <h3>📦 This is a Standalone Demo</h3>
+            <p>This HTML file demonstrates the UI/UX without requiring a backend. Responses are simulated locally.</p>
+            <p style="margin-top: 10px;">
+                <strong>To run the full platform with real AI:</strong><br>
+                See <code>QUICKSTART.md</code> for Docker Compose one-command setup, or<br>
+                See <code>DEMO.md</code> for manual installation instructions.
+            </p>
+        </div>
+    </div>
+
+    <!-- Chat Widget -->
+    <button class="chat-launcher" id="launcher" onclick="toggleChat()">💬</button>
+
+    <div class="chat-widget" id="chat-widget">
+        <div class="chat-header">
+            <h3>Support Assistant</h3>
+            <button class="chat-close" onclick="toggleChat()">×</button>
+        </div>
+        <div class="chat-messages" id="chat-messages">
+            <div class="chat-message assistant">
+                Hi! I'm here to help. What can I assist you with today?
+            </div>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" class="chat-input" id="chat-input" placeholder="Type a message..." onkeypress="handleChatKeypress(event)">
+            <button class="chat-send" onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+    <script>
+        // Chat Widget Logic
+        let conversationState = {
+            name: null,
+            email: null,
+            issueType: null,
+            description: null
+        };
+
+        let messageHistory = [];
+
+        function toggleChat() {
+            const widget = document.getElementById('chat-widget');
+            widget.classList.toggle('open');
+            if (widget.classList.contains('open')) {
+                document.getElementById('chat-input').focus();
+            }
+        }
+
+        function handleChatKeypress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            if (!message) return;
+
+            // Add user message
+            addChatMessage('user', message);
+            messageHistory.push({ role: 'user', content: message });
+            input.value = '';
+
+            // Show typing indicator
+            showTyping();
+
+            // Simulate AI response with slot filling logic
+            setTimeout(() => {
+                hideTyping();
+                const response = generateAIResponse(message);
+                addChatMessage('assistant', response);
+                messageHistory.push({ role: 'assistant', content: response });
+            }, 1000 + Math.random() * 1000);
+        }
+
+        function generateAIResponse(userMessage) {
+            const lower = userMessage.toLowerCase();
+
+            // Extract name
+            if (!conversationState.name) {
+                const nameMatch = lower.match(/(?:name is|i'm|i am|call me)\s+([a-z]+(?:\s+[a-z]+)?)/i);
+                if (nameMatch) {
+                    conversationState.name = nameMatch[1];
+                    return `Great to meet you, ${conversationState.name}! Could you provide your email address so I can follow up?`;
+                }
+                if (messageHistory.length <= 2) {
+                    return "Thanks for reaching out! To help you better, could you tell me your name?";
+                }
+            }
+
+            // Extract email
+            if (!conversationState.email) {
+                const emailMatch = lower.match(/([a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,})/i);
+                if (emailMatch) {
+                    conversationState.email = emailMatch[1];
+                    return `Perfect, I've got your email as ${conversationState.email}. What type of issue are you experiencing? (e.g., Billing, Technical, Account)`;
+                }
+                if (conversationState.name) {
+                    return "Could you provide your email address?";
+                }
+            }
+
+            // Extract issue type
+            if (!conversationState.issueType) {
+                if (lower.includes('billing') || lower.includes('charge') || lower.includes('payment')) {
+                    conversationState.issueType = 'Billing';
+                } else if (lower.includes('technical') || lower.includes('bug') || lower.includes('crash') || lower.includes('error')) {
+                    conversationState.issueType = 'Technical';
+                } else if (lower.includes('account') || lower.includes('login') || lower.includes('password')) {
+                    conversationState.issueType = 'Account';
+                }
+
+                if (conversationState.issueType) {
+                    return `Got it, this is a ${conversationState.issueType} issue. Could you describe the problem in more detail?`;
+                }
+                if (conversationState.email) {
+                    return "What type of issue are you experiencing?";
+                }
+            }
+
+            // Extract description
+            if (!conversationState.description && conversationState.issueType) {
+                conversationState.description = userMessage;
+                return `Thank you for the details. Let me summarize:\n\n📋 **Name:** ${conversationState.name}\n📧 **Email:** ${conversationState.email}\n🏷️ **Issue Type:** ${conversationState.issueType}\n📝 **Description:** ${conversationState.description}\n\nI've created a support ticket for you. Our team will respond within 24 hours!`;
+            }
+
+            // Default responses
+            const responses = [
+                "I understand. Could you provide more details?",
+                "That's helpful information. What else can you tell me?",
+                "I see. Let me make sure I have everything I need to help you.",
+                "Thanks for sharing that. Is there anything else I should know?"
+            ];
+
+            return responses[Math.floor(Math.random() * responses.length)];
+        }
+
+        function addChatMessage(role, text) {
+            const messagesDiv = document.getElementById('chat-messages');
+            const messageEl = document.createElement('div');
+            messageEl.className = `chat-message ${role}`;
+            messageEl.textContent = text;
+            messagesDiv.appendChild(messageEl);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        function showTyping() {
+            const messagesDiv = document.getElementById('chat-messages');
+            const typingEl = document.createElement('div');
+            typingEl.className = 'typing-indicator';
+            typingEl.id = 'typing';
+            typingEl.innerHTML = '<span></span><span></span><span></span>';
+            messagesDiv.appendChild(typingEl);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        function hideTyping() {
+            const typingEl = document.getElementById('typing');
+            if (typingEl) typingEl.remove();
+        }
+
+        // Form AI Suggestions
+        let suggestionTimeout;
+        document.getElementById('issue-desc').addEventListener('input', function(e) {
+            clearTimeout(suggestionTimeout);
+            const text = e.target.value;
+
+            if (text.length > 10) {
+                suggestionTimeout = setTimeout(() => {
+                    generateFormSuggestion(text);
+                }, 1000);
+            } else {
+                document.getElementById('suggestion-desc').classList.remove('show');
+            }
+        });
+
+        function generateFormSuggestion(text) {
+            // Simulate AI rewriting
+            const suggestions = [
+                "User reports application crashes during login attempts.",
+                "Technical issue: App freezes when user tries to authenticate.",
+                "Login functionality broken - application becomes unresponsive.",
+                "Authentication error causing app to crash repeatedly."
+            ];
+
+            const suggestion = suggestions[Math.floor(Math.random() * suggestions.length)];
+            document.getElementById('suggestion-text').textContent = suggestion;
+            document.getElementById('suggestion-desc').classList.add('show');
+
+            // Auto-populate priority dropdown
+            const select = document.getElementById('priority');
+            if (select.options.length === 1) {
+                ['High - Blocking', 'Medium - Important', 'Low - Minor'].forEach(opt => {
+                    const option = document.createElement('option');
+                    option.value = opt;
+                    option.textContent = opt;
+                    select.appendChild(option);
+                });
+            }
+        }
+
+        function submitForm() {
+            const desc = document.getElementById('issue-desc').value;
+            const priority = document.getElementById('priority').value;
+
+            if (!desc || !priority) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            alert('✅ Form submitted successfully!\n\nIn the real platform, this would:\n- Save to database\n- Trigger workflows\n- Send notifications\n- Log analytics events');
+
+            // Reset form
+            document.getElementById('issue-desc').value = '';
+            document.getElementById('priority').selectedIndex = 0;
+            document.getElementById('suggestion-desc').classList.remove('show');
+        }
+    </script>
+</body>
+</html>

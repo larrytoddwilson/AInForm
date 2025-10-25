@@ -15,36 +15,60 @@ An intelligent forms and chat platform that combines structured data collection 
 
 ## Quick Start
 
-### Prerequisites
+**Choose your preferred method:**
 
-- Node.js 20+
-- PostgreSQL 14+ with pgvector extension
-- Redis 6+
-- OpenAI and/or Anthropic API keys
+### ⚡ Option 1: Standalone HTML Demo (Instant - No Installation)
 
-### Installation
+1. Open `demo-standalone.html` in your browser
+2. Interact with the UI immediately
+3. See mock AI responses without any setup
+
+**Perfect for:** Quick preview, sharing demos, understanding the UX.
+
+### 🐳 Option 2: Docker Setup (Recommended - 5 Minutes)
 
 ```bash
-# Clone the repository
-git clone <repo-url>
-cd AInForm
+# 1. Create .env file
+cp .env.docker .env
 
+# 2. Add your OpenAI API key to .env
+# OPENAI_API_KEY=sk-your-key-here
+
+# 3. Start everything with one command
+docker-compose up
+
+# 4. Visit http://localhost:3000
+```
+
+**Perfect for:** Testing with real AI, no manual dependency installation.
+
+### 🛠️ Option 3: Manual Installation (Full Control)
+
+**Prerequisites:** Node.js 20+, PostgreSQL 14+, Redis 6+
+
+```bash
 # Install dependencies
 npm install
 
-# Set up environment variables
+# Set up environment
 cp apps/studio/.env.example apps/studio/.env
-# Edit .env with your database URL, Redis URL, and API keys
+# Edit .env with your API keys and database URL
 
 # Initialize database
 npm run db:push
 npm run db:seed
+
+# Build packages
+cd packages/core && npm run build && cd ../..
+cd packages/widget && npm run build && cd ../..
 
 # Start development server
 npm run dev
 ```
 
 Visit `http://localhost:3000` to access the Studio.
+
+**📖 See [QUICKSTART.md](./QUICKSTART.md) for detailed instructions on all methods.**
 
 ### Embed the Widget
 
