@@ -1,0 +1,165 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  extensions = [vector]
+}
+
+model Tenant {
+  id              String            @id @default(cuid())
+  name            String
+  apiKeys         ApiKey[]
+  users           User[]
+  forms           Form[]
+  knowledge       KnowledgeSource[]
+  conversations   Conversation[]
+  eventLogs       EventLog[]
+  settings        Json?             @default("{}")
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  @@index([name])
+}
+
+model User {
+  id        String   @id @default(cuid())
+  tenantId  String
+  email     String   @unique
+  name      String?
+  role      String   @default("analyst") // owner, admin, analyst
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@index([email])
+}
+
+model ApiKey {
+  id        String   @id @default(cuid())
+  tenantId  String
+  name      String
+  keyHash   String   @unique // bcrypt hash of the actual key
+  keyPrefix String   // e.g., "sk_live_abc" for display
+  lastUsed  DateTime?
+  createdAt DateTime @default(now())
+  expiresAt DateTime?
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@index([keyHash])
+}
+
+model Form {
+  id           String   @id @default(cuid())
+  tenantId     String
+  name         String
+  schemaJson   Json     // JSON Schema for fields + AI fields
+  promptsJson  Json     @default("{}") // prompt templates keyed by fieldId
+  brandingJson Json     @default("{}") // theme tokens, widget persona
+  triggersJson Json     @default("{}") // event triggers (onChange, onSubmit, buttons)
+  status       String   @default("draft") // draft, published, archived
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  tenant        Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  conversations Conversation[]
+
+  @@index([tenantId])
+  @@index([status])
+}
+
+model Conversation {
+  id            String    @id @default(cuid())
+  tenantId      String
+  formId        String?
+  sessionId     String    @unique
+  proactiveMeta Json?     // trigger metadata
+  slotsJson     Json      @default("{}") // collected structured values (slot filling)
+  status        String    @default("active") // active, completed, abandoned
+  messages      Message[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  form   Form?  @relation(fields: [formId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId])
+  @@index([sessionId])
+  @@index([formId])
+  @@index([status])
+}
+
+model Message {
+  id             String   @id @default(cuid())
+  conversationId String
+  role           String   // user, assistant, system
+  content        String   @db.Text
+  toolCallsJson  Json?    // for function calling
+  createdAt      DateTime @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId])
+  @@index([createdAt])
+}
+
+model KnowledgeSource {
+  id         String          @id @default(cuid())
+  tenantId   String
+  name       String
+  type       String          // web, file, notion, confluence, etc.
+  configJson Json            // source-specific config (URLs, auth, etc.)
+  status     String          @default("active") // active, paused, error
+  lastSyncAt DateTime?
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+  chunks     DocumentChunk[]
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@index([status])
+}
+
+model DocumentChunk {
+  id           String                        @id @default(cuid())
+  tenantId     String
+  knowledgeId  String
+  docId        String                        // original document ID
+  chunkIndex   Int                           // position in document
+  text         String                        @db.Text
+  embedding    Unsupported("vector(1536)")?  // pgvector embedding
+  metadataJson Json                          @default("{}")
+  createdAt    DateTime                      @default(now())
+
+  knowledge KnowledgeSource @relation(fields: [knowledgeId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@index([knowledgeId])
+  @@index([docId])
+  // Note: vector similarity search will use a custom index created via migration
+}
+
+model EventLog {
+  id        String   @id @default(cuid())
+  tenantId  String
+  type      String   // completion, moderation, validation, click, abandon, audit.*
+  payload   Json     // event-specific data
+  createdAt DateTime @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@index([type])
+  @@index([createdAt])
+}
