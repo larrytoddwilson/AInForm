@@ -1,131 +1,236 @@
-# AInForm - AI-Powered Forms + On-Site Chat
+# AInForm
 
-An intelligent forms and chat platform that combines structured data collection with conversational AI to deliver personalized, on-brand user experiences.
+**AI-Powered Conversational Forms with RAG**
+
+AInForm is a complete, single-app platform for building intelligent conversational forms that can answer user questions using your own knowledge base. Built with Next.js 14, Supabase, OpenAI, and pgvector.
 
 ## Features
 
-- **AI-Powered Form Fields**: Auto-suggestions, validations, choice builders, and intelligent extractions
-- **Conversational Data Capture**: Logic-light slot filling with natural language understanding
-- **Embeddable Widget**: Web component for seamless integration into any website
-- **RAG-Enabled Answers**: Train on your company data for contextual, accurate responses
-- **Proactive Engagement**: Behavioral triggers for timely user assistance
-- **Multi-Provider Support**: OpenAI and Anthropic with unified interface
-- **Streaming Responses**: Real-time SSE-based token streaming
-- **Analytics & Insights**: Sentiment analysis, topic clustering, and growth opportunities
+- **Retrieval-Augmented Generation (RAG)**: Ground AI responses in your knowledge base using semantic search
+- **Streaming Responses**: Real-time SSE streaming for smooth user experience
+- **Embeddable Widget**: Drop a simple script tag on any website
+- **Smart Slot Filling**: Automatically extract and validate structured data from conversations
+- **Multi-Source Ingestion**: Support for text snippets, URLs, PDFs, and more
+- **Analytics Dashboard**: Track conversation metrics and completion rates
+- **Type-Safe**: Full TypeScript support throughout
 
 ## Quick Start
 
-**Choose your preferred method:**
+### Prerequisites
 
-### ⚡ Option 1: Standalone HTML Demo (Instant - No Installation)
+- Node.js 20+ and pnpm installed
+- A Supabase account (free tier works!)
+- An OpenAI API key
 
-1. Open `demo-standalone.html` in your browser
-2. Interact with the UI immediately
-3. See mock AI responses without any setup
-
-**Perfect for:** Quick preview, sharing demos, understanding the UX.
-
-### 🐳 Option 2: Docker Setup (Recommended - 5 Minutes)
+### 1. Install Dependencies
 
 ```bash
-# 1. Create .env file
-cp .env.docker .env
-
-# 2. Add your OpenAI API key to .env
-# OPENAI_API_KEY=sk-your-key-here
-
-# 3. Start everything with one command
-docker-compose up
-
-# 4. Visit http://localhost:3000
+pnpm install
 ```
 
-**Perfect for:** Testing with real AI, no manual dependency installation.
+### 2. Set Up Supabase
 
-### 🛠️ Option 3: Manual Installation (Full Control)
+1. Go to [supabase.com](https://supabase.com) and create a new project
+2. Wait for the project to finish provisioning (2-3 minutes)
+3. Go to **Settings** → **API** and copy:
+   - Project URL (`NEXT_PUBLIC_SUPABASE_URL`)
+   - `anon` `public` key (`NEXT_PUBLIC_SUPABASE_ANON_KEY`)
+   - `service_role` `secret` key (`SUPABASE_SERVICE_ROLE_KEY`)
 
-**Prerequisites:** Node.js 20+, PostgreSQL 14+, Redis 6+
+4. Go to **SQL Editor** and paste the entire contents of `supabase.sql`
+5. Click **Run** to create all tables, indexes, and functions
+
+### 3. Get Your OpenAI API Key
+
+1. Go to [platform.openai.com](https://platform.openai.com)
+2. Sign in or create an account
+3. Go to **API Keys** and create a new key
+4. Copy the key (starts with `sk-`)
+
+### 4. Configure Environment Variables
 
 ```bash
-# Install dependencies
-npm install
-
-# Set up environment
-cp apps/studio/.env.example apps/studio/.env
-# Edit .env with your API keys and database URL
-
-# Initialize database
-npm run db:push
-npm run db:seed
-
-# Build packages
-cd packages/core && npm run build && cd ../..
-cd packages/widget && npm run build && cd ../..
-
-# Start development server
-npm run dev
+cp .env.example .env.local
 ```
 
-Visit `http://localhost:3000` to access the Studio.
+Edit `.env.local` with your values:
 
-**📖 See [QUICKSTART.md](./QUICKSTART.md) for detailed instructions on all methods.**
+```bash
+NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+OPENAI_API_KEY=sk-your-openai-api-key
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+```
 
-### Embed the Widget
+### 5. Build and Run
 
-Add this snippet to any HTML page:
+```bash
+# Build the embeddable widget
+pnpm build:widget
 
+# Start the development server
+pnpm dev
+```
+
+Open [http://localhost:3000](http://localhost:3000)!
+
+## Tutorial: Your First Form
+
+### 1. Create a Form
+
+1. Navigate to **Forms** → **Create New Form**
+2. Fill in:
+   - **Title**: "Product Feedback Form"
+   - **Purpose**: "Collect detailed feedback about our product"
+   - **Tone**: "Friendly"
+3. Add required fields:
+   - `product_name` (Text) - "Which product are you reviewing?"
+   - `rating` (Number) - "Rate it from 1 to 10"
+   - `feedback` (Text) - "Share your detailed feedback"
+4. Click **Create Form**
+
+### 2. Ingest Knowledge
+
+1. Go to **Ingest Content**
+2. Select your form
+3. Add content via:
+   - **Text**: Paste product docs
+   - **URL**: Fetch from your website
+   - **File**: Upload a PDF
+
+Or use CLI:
+```bash
+pnpm ingest:text <form_id> "Product Info" "Our product features..."
+```
+
+### 3. Test & Embed
+
+**Preview**: Click the eye icon on your form to test the chat
+
+**Embed**: Copy the embed code and add to your site:
 ```html
-<script src="https://your-domain.com/widget/ai-forms-widget.js"></script>
-<ai-forms-widget
-  tenant="your-tenant-id"
-  form="your-form-id"
-  theme="light"
-></ai-forms-widget>
+<script src="http://localhost:3000/convo-widget.js" defer></script>
+<script>
+  window.Convo.mount({ formId: 'your-form-id', target: '#convo' });
+</script>
+<div id="convo"></div>
 ```
+
+### 4. View Analytics
+
+Go to **Dashboard** to see:
+- Total conversations
+- Completion rate
+- Average duration
+- Trends over time
 
 ## Architecture
 
-AInForm is a monorepo with:
+```
+app/                    # Next.js 14 App Router
+├── page.tsx           # Homepage
+├── dashboard/         # Analytics
+├── forms/             # Form management
+├── ingest/            # Content ingestion
+├── embed/[formId]/    # Chat interface
+└── api/               # API routes
+    ├── forms/         # CRUD operations
+    ├── conversation/  # Start conversations
+    ├── message/       # SSE streaming
+    └── ingest/        # Content processing
 
-- **apps/studio**: Next.js 14 admin dashboard for creating forms, configuring prompts, and viewing analytics
-- **packages/core**: Domain logic, orchestration, provider abstractions, and prompt templating
-- **packages/widget**: Embeddable Web Component with chat and form interfaces
-- **packages/sdk**: JavaScript SDK for embedding and API calls
+lib/                   # Core utilities
+├── llm.ts            # OpenAI integration
+├── rag.ts            # RAG pipeline
+├── slots.ts          # Slot management
+├── chunking.ts       # Text chunking
+└── supabase.ts       # Database client
 
-See [ARCHITECTURE.md](./ARCHITECTURE.md) for detailed design.
+widget/               # Embeddable widget
+scripts/              # CLI ingestion tools
+tests/                # Vitest tests
+```
 
-## Documentation
+## How It Works
 
-- [Architecture](./ARCHITECTURE.md) - System design and data flow
-- [API Reference](./API.md) - REST and SSE endpoint documentation
-- [Security](./SECURITY.md) - Security practices, RBAC, and privacy controls
-- [Operations](./OPERATIONS.md) - Deployment, monitoring, and maintenance
-- [Decisions](./DECISIONS.md) - Architectural decision records
+**Ingestion**: Content → Chunks (1000 chars) → Embeddings (OpenAI) → pgvector
+
+**Conversation**: User question → Embed → Semantic search → Retrieve top K chunks → LLM with context → Stream response
+
+**Slot Filling**: Extract structured data from natural conversation → Validate → Store
+
+## Deployment
+
+### Vercel (Recommended)
+
+1. Push to GitHub
+2. Import to [vercel.com](https://vercel.com)
+3. Add environment variables
+4. Deploy!
+
+Update `.env.local`:
+```bash
+NEXT_PUBLIC_APP_URL=https://your-app.vercel.app
+```
+
+## Widget Options
+
+**Inline mode**:
+```javascript
+window.Convo.mount({
+  formId: 'your-form-id',
+  target: '#convo',
+  mode: 'inline'
+});
+```
+
+**Bubble mode** (floating button):
+```javascript
+window.Convo.mount({
+  formId: 'your-form-id',
+  mode: 'bubble'
+});
+```
 
 ## Development
 
 ```bash
 # Run tests
-npm test
+pnpm test
 
-# Run E2E tests
-npm run test:e2e
+# Run with UI
+pnpm test:ui
 
-# Lint and format
-npm run lint
-npm run format
+# Lint
+pnpm lint
 
-# Build all packages
-npm run build
+# Build for production
+pnpm build
+pnpm start
 ```
+
+## Troubleshooting
+
+**Embedding dimension mismatch**: Ensure `EMBEDDING_DIM=1536` and using `text-embedding-3-small`
+
+**API errors**: Check environment variables and verify `supabase.sql` ran successfully
+
+**SSE not streaming**: Vercel has 60s timeout - reduce `max_tokens` or upgrade plan
+
+**Widget not loading**: Run `pnpm build:widget` and check script URL matches `NEXT_PUBLIC_APP_URL`
+
+**No relevant info**: Lower `min_similarity` in form config or verify content was ingested
 
 ## Tech Stack
 
-- **Frontend**: Next.js 14, React 18, TailwindCSS
-- **Backend**: Node 20, Prisma, PostgreSQL, Redis
-- **AI**: OpenAI SDK, Anthropic SDK
-- **Testing**: Vitest, Playwright
-- **Tooling**: TypeScript, ESLint, Prettier, Turbo
+- **Framework**: Next.js 14 (App Router)
+- **Database**: Supabase Postgres + pgvector
+- **AI**: OpenAI (GPT-4, text-embedding-3-small)
+- **Language**: TypeScript
+- **Styling**: TailwindCSS
+- **Testing**: Vitest
+- **Build**: esbuild (widget)
 
 ## License
 
@@ -133,4 +238,8 @@ MIT
 
 ## Support
 
-For issues and questions, please open a GitHub issue.
+Open a [GitHub Issue](https://github.com/your-username/ainform/issues) for questions or bug reports.
+
+---
+
+Built with ❤️ for developers who want RAG-powered forms without the complexity.

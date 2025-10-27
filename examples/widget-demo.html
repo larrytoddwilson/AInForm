@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AInForm Widget Demo</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 2rem;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      color: white;
+      margin-bottom: 3rem;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+      font-size: 1.1rem;
+      opacity: 0.9;
+    }
+
+    .demo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    @media (max-width: 768px) {
+      .demo-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .demo-card {
+      background: white;
+      border-radius: 12px;
+      padding: 2rem;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    .demo-card h2 {
+      color: #667eea;
+      margin-bottom: 1rem;
+      font-size: 1.5rem;
+    }
+
+    .demo-card p {
+      color: #666;
+      margin-bottom: 1.5rem;
+      line-height: 1.6;
+    }
+
+    .code-block {
+      background: #f5f5f5;
+      border: 1px solid #e0e0e0;
+      border-radius: 6px;
+      padding: 1rem;
+      font-family: 'Monaco', 'Courier New', monospace;
+      font-size: 0.875rem;
+      overflow-x: auto;
+      margin-bottom: 1rem;
+    }
+
+    .widget-container {
+      background: #fafafa;
+      border: 2px dashed #ddd;
+      border-radius: 8px;
+      padding: 1rem;
+      min-height: 400px;
+    }
+
+    #inline-widget-container {
+      min-height: 600px;
+    }
+
+    .info-box {
+      background: #e3f2fd;
+      border-left: 4px solid #2196f3;
+      padding: 1rem;
+      margin: 2rem 0;
+      border-radius: 4px;
+    }
+
+    .info-box strong {
+      color: #1976d2;
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+
+    .button {
+      display: inline-block;
+      background: #667eea;
+      color: white;
+      padding: 0.75rem 1.5rem;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 500;
+      transition: background 0.2s;
+    }
+
+    .button:hover {
+      background: #5568d3;
+    }
+
+    footer {
+      text-align: center;
+      color: white;
+      margin-top: 3rem;
+      opacity: 0.9;
+    }
+
+    .status {
+      background: #fff3cd;
+      border: 1px solid #ffc107;
+      border-radius: 6px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .status.error {
+      background: #f8d7da;
+      border-color: #dc3545;
+    }
+
+    .status.success {
+      background: #d4edda;
+      border-color: #28a745;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>AInForm Widget Demo</h1>
+      <p class="subtitle">Test the embeddable conversational form widget</p>
+    </header>
+
+    <div class="info-box">
+      <strong>Before You Begin:</strong>
+      <p>
+        This demo requires AInForm to be running locally or deployed. Make sure:
+      </p>
+      <ol style="margin-left: 1.5rem; line-height: 1.8;">
+        <li>You've completed the setup in README.md</li>
+        <li>The development server is running (<code>pnpm dev</code>)</li>
+        <li>You've created at least one form and noted its ID</li>
+        <li>You've ingested some content for RAG to work</li>
+      </ol>
+    </div>
+
+    <div class="demo-grid">
+      <!-- Inline Mode Demo -->
+      <div class="demo-card">
+        <h2>Inline Mode</h2>
+        <p>The widget is embedded directly in the page content, taking up the full width of its container.</p>
+
+        <div class="code-block">
+&lt;script src="http://localhost:3000/convo-widget.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  window.Convo.mount({
+    formId: 'your-form-id',
+    target: '#widget',
+    mode: 'inline'
+  });
+&lt;/script&gt;
+        </div>
+
+        <div id="inline-widget-container" class="widget-container">
+          <div id="inline-status" class="status">
+            Waiting for widget to load...
+          </div>
+        </div>
+      </div>
+
+      <!-- Bubble Mode Demo -->
+      <div class="demo-card">
+        <h2>Bubble Mode</h2>
+        <p>A floating chat bubble appears in the bottom-right corner. Click it to open the chat.</p>
+
+        <div class="code-block">
+&lt;script src="http://localhost:3000/convo-widget.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  window.Convo.mount({
+    formId: 'your-form-id',
+    mode: 'bubble'
+  });
+&lt;/script&gt;
+        </div>
+
+        <div class="widget-container">
+          <div id="bubble-status" class="status">
+            Look for the floating chat bubble in the bottom-right corner!
+          </div>
+          <p style="margin-top: 1rem; color: #666;">
+            The bubble appears when you call <code>window.Convo.mount()</code> with <code>mode: 'bubble'</code>.
+            Click it to open the chat interface.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Instructions -->
+    <div class="demo-card">
+      <h2>Setup Instructions</h2>
+      <ol style="margin-left: 1.5rem; line-height: 2; color: #666;">
+        <li><strong>Update the form ID:</strong> Open this HTML file in a text editor and replace <code>'REPLACE_WITH_YOUR_FORM_ID'</code> with your actual form ID (found in the Forms page)</li>
+        <li><strong>Make sure AInForm is running:</strong> Run <code>pnpm dev</code> in your terminal</li>
+        <li><strong>Open this file:</strong> Double-click this HTML file to open it in your browser</li>
+        <li><strong>Test the widget:</strong> Try asking questions and providing information</li>
+      </ol>
+
+      <p style="margin-top: 2rem; color: #666;">
+        <strong>For production:</strong> Replace <code>http://localhost:3000</code> with your deployed URL (e.g., <code>https://your-app.vercel.app</code>)
+      </p>
+    </div>
+
+    <footer>
+      <p>Built with AInForm - AI-Powered Conversational Forms</p>
+      <p style="margin-top: 0.5rem;">
+        <a href="http://localhost:3000" class="button" target="_blank">Open AInForm Dashboard</a>
+      </p>
+    </footer>
+  </div>
+
+  <!-- Load the widget -->
+  <script src="http://localhost:3000/convo-widget.js"></script>
+
+  <script>
+    // Configuration - REPLACE THIS WITH YOUR FORM ID
+    const FORM_ID = 'REPLACE_WITH_YOUR_FORM_ID';
+    const APP_URL = 'http://localhost:3000';
+
+    // Wait for the widget to load
+    window.addEventListener('load', function() {
+      // Check if widget loaded
+      if (typeof window.Convo === 'undefined') {
+        document.getElementById('inline-status').className = 'status error';
+        document.getElementById('inline-status').textContent = 'Error: Widget failed to load. Make sure the development server is running.';
+        document.getElementById('bubble-status').className = 'status error';
+        document.getElementById('bubble-status').textContent = 'Error: Widget failed to load.';
+        return;
+      }
+
+      // Check if form ID is set
+      if (FORM_ID === 'REPLACE_WITH_YOUR_FORM_ID') {
+        document.getElementById('inline-status').className = 'status error';
+        document.getElementById('inline-status').innerHTML = '<strong>Setup Required:</strong> Please edit this HTML file and replace <code>FORM_ID</code> with your actual form ID.';
+        document.getElementById('bubble-status').className = 'status error';
+        document.getElementById('bubble-status').innerHTML = '<strong>Setup Required:</strong> Update the form ID in this file.';
+        return;
+      }
+
+      try {
+        // Mount inline widget
+        window.Convo.mount({
+          formId: FORM_ID,
+          target: '#inline-widget-container',
+          mode: 'inline',
+          appUrl: APP_URL
+        });
+
+        document.getElementById('inline-status').className = 'status success';
+        document.getElementById('inline-status').textContent = 'Widget loaded successfully! Start chatting below.';
+
+        // For bubble mode demo, show instructions
+        document.getElementById('bubble-status').className = 'status success';
+        document.getElementById('bubble-status').innerHTML = '<strong>Bubble mode ready!</strong><br>To activate the bubble, uncomment the code below and reload the page.';
+
+        // Uncomment the next 5 lines to enable bubble mode
+        // WARNING: This will create a second instance of the widget
+        /*
+        window.Convo.mount({
+          formId: FORM_ID,
+          mode: 'bubble',
+          appUrl: APP_URL
+        });
+        */
+
+      } catch (error) {
+        console.error('Error mounting widget:', error);
+        document.getElementById('inline-status').className = 'status error';
+        document.getElementById('inline-status').textContent = 'Error: ' + error.message;
+      }
+    });
+  </script>
+</body>
+</html>

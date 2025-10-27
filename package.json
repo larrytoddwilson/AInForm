@@ -1,34 +1,51 @@
 {
-  "name": "ai-forms",
+  "name": "ainform",
   "version": "0.1.0",
   "private": true,
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ],
   "scripts": {
-    "dev": "turbo run dev",
-    "build": "turbo run build",
-    "test": "turbo run test",
-    "test:e2e": "turbo run test:e2e",
-    "lint": "turbo run lint",
-    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\"",
-    "db:generate": "cd apps/studio && prisma generate",
-    "db:push": "cd apps/studio && prisma db push",
-    "db:migrate": "cd apps/studio && prisma migrate dev",
-    "db:seed": "cd apps/studio && tsx prisma/seed.ts",
-    "clean": "turbo run clean && rm -rf node_modules"
+    "dev": "next dev",
+    "build": "pnpm build:widget && next build",
+    "start": "next start",
+    "lint": "next lint",
+    "test": "vitest",
+    "test:ui": "vitest --ui",
+    "build:widget": "node scripts/build-widget.js",
+    "ingest:text": "tsx scripts/ingest-text.ts",
+    "ingest:file": "tsx scripts/ingest-file.ts",
+    "ingest:url": "tsx scripts/ingest-url.ts"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.39.3",
+    "cheerio": "^1.0.0-rc.12",
+    "langchain": "^0.1.10",
+    "next": "^14.1.0",
+    "openai": "^4.26.0",
+    "pdf-parse": "^1.1.1",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "recharts": "^2.10.4",
+    "zod": "^3.22.4"
   },
   "devDependencies": {
-    "@types/node": "^20.10.0",
-    "eslint": "^8.55.0",
-    "prettier": "^3.1.0",
+    "@types/node": "^20.11.5",
+    "@types/pdf-parse": "^1.1.4",
+    "@types/react": "^18.2.48",
+    "@types/react-dom": "^18.2.18",
+    "@types/supertest": "^6.0.2",
+    "autoprefixer": "^10.4.17",
+    "esbuild": "^0.20.0",
+    "eslint": "^8.56.0",
+    "eslint-config-next": "^14.1.0",
+    "postcss": "^8.4.33",
+    "prettier": "^3.2.4",
+    "supertest": "^6.3.4",
+    "tailwindcss": "^3.4.1",
     "tsx": "^4.7.0",
-    "turbo": "^1.11.0",
-    "typescript": "^5.3.3"
+    "typescript": "^5.3.3",
+    "vitest": "^1.2.1",
+    "@vitest/ui": "^1.2.1"
   },
   "engines": {
-    "node": ">=20.0.0",
-    "npm": ">=9.0.0"
+    "node": ">=20.0.0"
   }
 }
